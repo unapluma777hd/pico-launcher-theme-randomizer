@@ -23,6 +23,11 @@ void FileInfoManager::LoadFileInfo(int index)
         internalFileInfo = _items[index]->CreateInternalFileInfo();
     }
 
+    if (!_extraFileInfo[index].folderIcon.Lock())
+    {
+        _extraFileInfo[index].folderIcon = _coverRepository.GetFolderIcon(*_items[index]);
+    }
+
     if (!_extraFileInfo[index].fileCover.Lock())
     {
         _extraFileInfo[index].fileCover = SharedPtr(_coverRepository.GetCoverForFile(*_items[index], internalFileInfo));
@@ -41,6 +46,7 @@ void FileInfoManager::ReleaseFileInfo(int index)
     }
 
     _extraFileInfo[index].fileCover.Reset();
+    _extraFileInfo[index].folderIcon.Reset();
 }
 
 int FileInfoManager::GetItemIndex(const char* fileName)

@@ -45,6 +45,10 @@ TaskResult<void> BannerListFileRecyclerAdapter::BindView(SharedPtr<View> view, i
     auto icon = internalFileInfo ? internalFileInfo->CreateGameIcon() : nullptr;
     if (!icon)
     {
+        icon = _fileInfoManager->CreateCustomIcon(index);
+    }
+    if (!icon)
+    {
         icon = fileInfo.GetFileType()->CreateFileIcon("", _themeFileIconFactory);
     }
     if (icon != nullptr)

@@ -3,6 +3,7 @@
 #include <memory>
 #include "FileInfo.h"
 #include "FileType/FileCover.h"
+#include "FileType/BmpFileIcon.h"
 #include "ICoverRepository.h"
 #include "core/AtomicSharedPtr.h"
 #include "FileType/InternalFileInfo.h"
@@ -23,6 +24,15 @@ public:
         return _extraFileInfo[index].fileCover.Lock();
     }
 
+    /// Returns the custom icon of a folder, or nullptr when it has none.
+    std::unique_ptr<FileIcon> CreateCustomIcon(int index)
+    {
+        auto iconData = _extraFileInfo[index].folderIcon.Lock();
+        if (!iconData.IsValid())
+            return nullptr;
+        return std::make_unique<BmpFileIcon>(std::move(iconData));
+    }
+
     void LoadFileInfo(int index);
 
     void ReleaseFileInfo(int index);
@@ -37,6 +47,7 @@ private:
     {
         const InternalFileInfo* internalFileInfo;
         AtomicSharedPtr<FileCover> fileCover;
+        AtomicSharedPtr<BmpFileIconData> folderIcon;
     };
 
     std::unique_ptr<const FileInfo*[]> _items;

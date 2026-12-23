@@ -5,6 +5,7 @@
 #include "romBrowser/SdFolder.h"
 #include "romBrowser/SdFolderFactory.h"
 #include "romBrowser/FileType/NullFileTypeProvider.h"
+#include "themes/ActiveTheme.h"
 #include "BgmService.h"
 
 bool BgmService::StartBgm(const TCHAR* filePath)
@@ -19,7 +20,7 @@ bool BgmService::StartBgm(const TCHAR* filePath)
 void BgmService::StartBgmFromConfig()
 {
     TCHAR pathBuffer[128];
-    mini_snprintf(pathBuffer, sizeof(pathBuffer), "/_pico/themes/%s/bgm", _appSettingsService.GetAppSettings().theme.GetString());
+    mini_snprintf(pathBuffer, sizeof(pathBuffer), "/_pico/themes/%s/bgm", GetActiveThemeFolder(_appSettingsService.GetAppSettings()));
     NullFileTypeProvider fileTypeProvider;
     auto bgmFolder = SdFolderFactory(&fileTypeProvider).CreateFromPath(pathBuffer);
     if (!bgmFolder || bgmFolder->GetFileCount() == 0)
