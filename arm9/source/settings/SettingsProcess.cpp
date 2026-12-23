@@ -11,6 +11,7 @@
 #include "gui/Gx.h"
 #include "settings/viewModels/ThemeListViewModel.h"
 #include "themes/ThemeInfoFactory.h"
+#include "themes/ActiveTheme.h"
 #include "themes/ThemeFactory.h"
 #include "SettingsProcess.h"
 
@@ -126,7 +127,7 @@ void SettingsProcess::InitVramMapping() const
 void SettingsProcess::LoadTheme()
 {
     ThemeInfoFactory themeInfoFactory;
-    auto themeInfo = themeInfoFactory.CreateFromThemeFolder(_appSettingsService.GetAppSettings().theme);
+    auto themeInfo = themeInfoFactory.CreateFromThemeFolder(GetActiveThemeFolder(_appSettingsService.GetAppSettings()));
     if (!themeInfo)
     {
         LOG_DEBUG("Failed to load theme '%s'. Using fallback theme.\n", _appSettingsService.GetAppSettings().theme.GetString());

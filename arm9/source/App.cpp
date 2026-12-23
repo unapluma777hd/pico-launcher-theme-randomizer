@@ -26,6 +26,7 @@
 #include "bgm/BgmService.h"
 #include "themes/ThemeInfoFactory.h"
 #include "themes/ThemeFactory.h"
+#include "themes/ActiveTheme.h"
 #include "gui/Gx.h"
 #include "splashTop.h"
 #include "App.h"
@@ -89,7 +90,7 @@ void App::DisplaySplashScreen() const
 void App::LoadTheme()
 {
     ThemeInfoFactory themeInfoFactory;
-    auto themeInfo = themeInfoFactory.CreateFromThemeFolder(_appSettingsService.GetAppSettings().theme);
+    auto themeInfo = themeInfoFactory.CreateFromThemeFolder(GetActiveThemeFolder(_appSettingsService.GetAppSettings()));
     if (!themeInfo)
     {
         LOG_DEBUG("Failed to load theme '%s'. Using fallback theme.\n", _appSettingsService.GetAppSettings().theme.GetString());
