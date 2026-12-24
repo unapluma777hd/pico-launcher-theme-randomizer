@@ -13,6 +13,20 @@ SdFolder::~SdFolder()
     free(_files);
 }
 
+static bool isInHiddenList(const AppSettings* appSettings, const TCHAR* fileName)
+{
+    if (!appSettings)
+        return false;
+
+    for (u32 i = 0; i < appSettings->numberOfHiddenItems; i++)
+    {
+        if (!strcasecmp(appSettings->hiddenItems[i].GetString(), fileName))
+            return true;
+    }
+
+    return false;
+}
+
 std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
     const SdFolderFilterSortParams& filterSortParams, int& resultCount) const
 {
@@ -24,7 +38,8 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
         bool isHidden = file->GetFileName()[0] == '.' || file->IsHidden();
         auto classification = file->GetFileType()->GetClassification();
         if (classification != FileTypeClassification::Unknown &&
-            (!isHidden || filterSortParams.includeHiddenFiles))
+            (!isHidden || filterSortParams.includeHiddenFiles) &&
+            !isInHiddenList(filterSortParams.appSettings, file->GetFileName()))
         {
             sortedFilteredFiles[filteredCount++] = file;
         }

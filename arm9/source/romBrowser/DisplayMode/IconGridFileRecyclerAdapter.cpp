@@ -32,6 +32,10 @@ TaskResult<void> IconGridFileRecyclerAdapter::BindView(SharedPtr<View> view, int
     auto icon = internalFileInfo ? internalFileInfo->CreateGameIcon() : nullptr;
     if (!icon)
     {
+        icon = _fileInfoManager->CreateCustomIcon(index);
+    }
+    if (!icon)
+    {
         const auto& fileInfo = _fileInfoManager->GetItem(index);
         icon = fileInfo.GetFileType()->CreateFileIcon(fileInfo.GetFileName(), _themeFileIconFactory);
     }

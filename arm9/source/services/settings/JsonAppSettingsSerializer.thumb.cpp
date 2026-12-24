@@ -7,12 +7,14 @@
 
 #pragma GCC optimize("Os")
 
-#define JSON_RESERVED_SIZE  2048
+#define JSON_RESERVED_SIZE  8192
 
 #define KEY_LANGUAGE                 "language"
 #define KEY_ROM_BROWSER_LAYOUT       "romBrowserLayout"
 #define KEY_ROM_BROWSER_SORT_MODE    "romBrowserSortMode"
 #define KEY_THEME                    "theme"
+#define KEY_RANDOM_THEMES            "randomThemes"
+#define KEY_HIDDEN_ITEMS             "hiddenItems"
 #define KEY_LAST_USED_FILE_PATH      "lastUsedFilePath"
 #define KEY_FILE_ASSOCIATIONS        "fileAssociations"
 #define KEY_FILE_ASSOCIATIONS_APPLICATION_PATH  "appPath"
@@ -121,6 +123,52 @@ static void serializeFileAssociations(DynamicJsonDocument& json, const AppSettin
     }
 }
 
+static void readRandomThemes(const JsonArrayConst& json, AppSettings* appSettings)
+{
+    if (json.isNull() || json.size() == 0)
+        return;
+
+    appSettings->randomThemes = std::make_unique<String<char, 64>[]>(json.size());
+    u32 count = 0;
+    for (JsonVariantConst item : json)
+    {
+        const char* folderName = item.as<const char*>();
+        if (folderName)
+            appSettings->randomThemes[count++] = folderName;
+    }
+    appSettings->numberOfRandomThemes = count;
+}
+
+static void serializeRandomThemes(DynamicJsonDocument& json, const AppSettings* appSettings)
+{
+    auto jsonArray = json[KEY_RANDOM_THEMES].to<JsonArray>();
+    for (u32 i = 0; i < appSettings->numberOfRandomThemes; i++)
+        jsonArray.add(appSettings->randomThemes[i].GetString());
+}
+
+static void readHiddenItems(const JsonArrayConst& json, AppSettings* appSettings)
+{
+    if (json.isNull() || json.size() == 0)
+        return;
+
+    appSettings->hiddenItems = std::make_unique<String<char, 256>[]>(json.size());
+    u32 count = 0;
+    for (JsonVariantConst item : json)
+    {
+        const char* name = item.as<const char*>();
+        if (name)
+            appSettings->hiddenItems[count++] = name;
+    }
+    appSettings->numberOfHiddenItems = count;
+}
+
+static void serializeHiddenItems(DynamicJsonDocument& json, const AppSettings* appSettings)
+{
+    auto jsonArray = json[KEY_HIDDEN_ITEMS].to<JsonArray>();
+    for (u32 i = 0; i < appSettings->numberOfHiddenItems; i++)
+        jsonArray.add(appSettings->hiddenItems[i].GetString());
+}
+
 static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& length)
 {
     DynamicJsonDocument json(JSON_RESERVED_SIZE);
@@ -128,6 +176,8 @@ static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& leng
     json[KEY_ROM_BROWSER_LAYOUT] = serializeRomBrowserLayout(appSettings->romBrowserDisplaySettings.layout);
     json[KEY_ROM_BROWSER_SORT_MODE] = serializeRomBrowserSortMode(appSettings->romBrowserDisplaySettings.sortMode);
     json[KEY_THEME] = appSettings->theme.GetString();
+    serializeRandomThemes(json, appSettings);
+    serializeHiddenItems(json, appSettings);
     json[KEY_LAST_USED_FILE_PATH] = appSettings->lastUsedFilePath.GetString();
     serializeFileAssociations(json, appSettings);
 
@@ -166,6 +216,8 @@ static void readJson(AppSettings* appSettings, const JsonDocument& json)
 {
     appSettings->language = json[KEY_LANGUAGE] | appSettings->language.GetString();
     appSettings->theme = json[KEY_THEME] | appSettings->theme.GetString();
+    readRandomThemes(json[KEY_RANDOM_THEMES], appSettings);
+    readHiddenItems(json[KEY_HIDDEN_ITEMS], appSettings);
     appSettings->lastUsedFilePath = json[KEY_LAST_USED_FILE_PATH] | appSettings->lastUsedFilePath.GetString();
 
     RomBrowserLayout romBrowserLayout;

@@ -36,6 +36,8 @@ public:
     virtual const ICoverRepository& GetCoverRepository() const = 0;
     virtual const ICheatRepository& GetCheatRepository() const = 0;
 
+    virtual const AppSettings& GetAppSettings() const = 0;
+
     virtual const RomBrowserDisplaySettings& GetRomBrowserDisplaySettings() const = 0;
 
     virtual void SetRomBrowserDisplaySettings(

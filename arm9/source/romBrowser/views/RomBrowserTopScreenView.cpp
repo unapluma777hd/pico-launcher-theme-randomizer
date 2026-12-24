@@ -92,7 +92,11 @@ void RomBrowserTopScreenView::Update()
                 _selectedFileCover = std::move(cover);
                 _coverGraphicsUploaded = false;
 
-                _selectedFileIcon = item.GetFileType()->CreateFileIcon("", _themeFileIconFactory);
+                _selectedFileIcon = fileInfoManager.CreateCustomIcon(selectedItem);
+                if (!_selectedFileIcon)
+                {
+                    _selectedFileIcon = item.GetFileType()->CreateFileIcon("", _themeFileIconFactory);
+                }
                 if (_selectedFileIcon)
                 {
                     _selectedFileIcon->SetAnimFrame(_viewModel->GetIconFrameCounter());
